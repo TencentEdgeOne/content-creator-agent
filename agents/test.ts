@@ -1,3 +1,4 @@
+import type { AgentContext } from '@edgeone/types';
 import { initChatModel } from "langchain";
 import { modelRetryMiddleware, modelCallLimitMiddleware } from "langchain";
 import { createDeepAgent } from "deepagents";
@@ -24,9 +25,9 @@ function getAgent(m: Model) {
     return agent;
 }
 
-export async function onRequest(context: any) {
+export async function onRequest(context: AgentContext) {
     const { request, env } = context;
-    const { message } = request?.body ?? {};
+    const { message } = (request?.body ?? {}) as Record<string, any>;
     logger.log("test message:", message);
 
     if (!message) {

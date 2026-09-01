@@ -6,11 +6,12 @@
  * UUID from the chat request to avoid sticky-routing to the busy instance.
  * The target conversation_id is read from the request body.
  */
-export async function onRequest(context: any) {
+import type { AgentContext } from '@edgeone/types';
+export async function onRequest(context: AgentContext) {
   // /stop endpoint: the frontend MUST pass conversation_id via the body
   // (never carry the header). Body wins; runtime-injected
   // context.conversation_id acts as a fallback.
-  const body = (context.request?.body ?? {}) as Record<string, unknown>;
+  const body = ((context.request?.body ?? {}) as Record<string, any>) as Record<string, unknown>;
   const conversationId =
     (body.conversation_id as string | undefined) ??
     (body.conversationId as string | undefined) ??

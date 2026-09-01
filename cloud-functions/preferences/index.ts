@@ -9,6 +9,7 @@
  *
  * Actions: get | save | recordUsage
  */
+import type { CloudFunctionContext } from '@edgeone/types';
 import { createLogger } from '../_logger';
 
 const logger = createLogger('preferences');
@@ -46,12 +47,12 @@ function createResponse(data: any, status = 200) {
     });
 }
 
-export async function onRequestPost(context: any) {
+export async function onRequestPost(context: CloudFunctionContext) {
     // SOP H-155: cloud-functions use context.agent.store (not context.store)
     const store = context.agent?.store ?? null;
 
     // SOP B-37: request body comes from context.request.body (pre-parsed by runtime)
-    const body: Record<string, any> = context.request?.body ?? {};
+    const body: Record<string, any> = (context.request?.body ?? {}) as Record<string, any>;
 
     const { action, userId = 'default' } = body;
 
@@ -68,10 +69,10 @@ export async function onRequestPost(context: any) {
      */
     async function readLatestPrefs(): Promise<UserPreferences> {
         try {
-            const messages = await store.getMessages({ conversationId, limit: 1, order: 'desc' });
+            const messages = await store!.getMessages({ conversationId, limit: 1, order: 'desc' });
             if (messages.length > 0 && messages[0].content) {
                 const content = messages[0].content;
-                return typeof content === 'string' ? JSON.parse(content) : content;
+                return (typeof content === 'string' ? JSON.parse(content) : content) as UserPreferences;
             }
         } catch {}
         return createDefaultPreferences(userId);
@@ -82,7 +83,7 @@ export async function onRequestPost(context: any) {
      * (SOP H-165 "stored as multiple records via appendMessage").
      */
     async function writePrefs(prefs: UserPreferences) {
-        await store.appendMessage({
+        await store!.appendMessage({
             conversationId,
             role: 'system',
             content: JSON.stringify(prefs),

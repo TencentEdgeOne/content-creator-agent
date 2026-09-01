@@ -2,6 +2,7 @@
  * Keyword Suggestion Agent
  * Given a topic, suggests relevant SEO keywords via LLM.
  */
+import type { AgentContext } from '@edgeone/types';
 import { HumanMessage } from '@langchain/core/messages';
 import { getAgentEnv, createModel, createLogger } from './_shared';
 
@@ -16,9 +17,9 @@ RULES:
 - Include a mix of broad and long-tail keywords
 - Do NOT output any explanation, numbering, or extra text`;
 
-export async function onRequest(context: any) {
+export async function onRequest(context: AgentContext) {
     const { request, env, conversation_id: conversationId } = context;
-    const { topic } = request?.body ?? {};
+    const { topic } = (request?.body ?? {}) as Record<string, any>;
 
     if (!topic?.trim()) {
         return new Response(JSON.stringify({ error: 'Missing topic' }), {

@@ -9,6 +9,7 @@
  * - No tools needed - pure text-in, text-out transformation
  * - Retry logic inspired by deepagents modelRetryMiddleware
  */
+import type { AgentContext } from '@edgeone/types';
 import { initChatModel } from 'langchain';
 import { HumanMessage } from '@langchain/core/messages';
 import { getAgentEnv, createModel, createLogger, sseEvent, createSSEResponse } from './_shared';
@@ -93,10 +94,10 @@ async function* eventStream(modelInstance: Model, systemPrompt: string, userMess
     yield "data: [DONE]\n\n";
 }
 
-export async function onRequest(context: any) {
+export async function onRequest(context: AgentContext) {
     const { request, env } = context;
 
-    const { article, instruction, section } = request?.body ?? {};
+    const { article, instruction, section } = (request?.body ?? {}) as Record<string, any>;
 
     if (!article || !instruction) {
         return new Response(JSON.stringify({ error: 'Missing article or instruction' }), {

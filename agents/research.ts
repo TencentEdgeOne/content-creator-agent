@@ -2,6 +2,7 @@
  * Research Agent
  * Researches topics using web search and provides structured summaries.
  */
+import type { AgentContext } from '@edgeone/types';
 import { initChatModel, AIMessageChunk, ToolMessage, tool } from 'langchain';
 import { modelRetryMiddleware, modelCallLimitMiddleware } from 'langchain';
 import { createDeepAgent } from 'deepagents';
@@ -91,10 +92,10 @@ async function* eventStream(agentInstance: Agent, userMessage: string, signal?: 
     yield "data: [DONE]\n\n";
 }
 
-export async function onRequest(context: any) {
+export async function onRequest(context: AgentContext) {
     const { request, env, tools: contextTools } = context;
 
-    const { topic } = request?.body ?? {};
+    const { topic } = (request?.body ?? {}) as Record<string, any>;
     if (!topic) {
         return new Response('Missing topic', { status: 400 });
     }

@@ -2,6 +2,7 @@
  * Content Creation Agent — DeepAgent Mode
  * Full agent framework with memory, structured prompts, and real web search.
  */
+import type { AgentContext } from '@edgeone/types';
 import { initChatModel, tool } from 'langchain';
 import { HumanMessage, AIMessage, ToolMessage as LCToolMessage } from '@langchain/core/messages';
 import { getAgentEnv, createModel, createLogger, sseEvent, createSSEResponse } from './_shared';
@@ -266,9 +267,9 @@ async function* generateStream(modelInstance: Model, userMessage: string, system
 // ============================================================
 // Request Handler
 // ============================================================
-export async function onRequest(context: any) {
+export async function onRequest(context: AgentContext) {
     const { request, env, store, tools: contextTools } = context;
-    const { message, topic, keywords, style, length = 'medium', outline, userId = 'default' } = request?.body ?? {};
+    const { message, topic, keywords, style, length = 'medium', outline, userId = 'default' } = (request?.body ?? {}) as Record<string, any>;
 
     let userMessage = message || '';
     if (topic) {

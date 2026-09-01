@@ -9,6 +9,7 @@
  *
  * Actions: list | save | addVersion | get | delete
  */
+import type { CloudFunctionContext } from '@edgeone/types';
 import { createLogger } from '../_logger';
 
 const logger = createLogger('articles');
@@ -103,12 +104,12 @@ function createResponse(data: any, status = 200) {
     });
 }
 
-export async function onRequestPost(context: any) {
+export async function onRequestPost(context: CloudFunctionContext) {
     // SOP H-155: cloud-functions use context.agent.store (not context.store)
     const store = context.agent?.store ?? null;
 
     // SOP B-37: request body comes from context.request.body (pre-parsed by runtime)
-    const body: Record<string, any> = context.request?.body ?? {};
+    const body: Record<string, any> = (context.request?.body ?? {}) as Record<string, any>;
 
     const { action } = body;
 

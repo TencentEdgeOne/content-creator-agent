@@ -2,6 +2,7 @@
  * Outline Generation Agent
  * Generates a structured article outline for user review before writing.
  */
+import type { AgentContext } from '@edgeone/types';
 import { initChatModel } from 'langchain';
 import { HumanMessage } from '@langchain/core/messages';
 import { getAgentEnv, createModel, createLogger } from './_shared';
@@ -36,9 +37,9 @@ RULES:
 - Target word counts: short=1000 Chinese chars/800 English words, medium=2500 Chinese chars/2000 English words, long=5000 Chinese chars/4000 English words
 - Output ONLY valid JSON, no markdown fences or extra text`;
 
-export async function onRequest(context: any) {
+export async function onRequest(context: AgentContext) {
     const { request, env } = context;
-    const { topic, keywords, style, length } = request?.body ?? {};
+    const { topic, keywords, style, length } = (request?.body ?? {}) as Record<string, any>;
 
     if (!topic) {
         return new Response(JSON.stringify({ error: 'Missing topic' }), {

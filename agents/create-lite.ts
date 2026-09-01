@@ -2,6 +2,7 @@
  * Content Creation Agent — Lite Mode
  * Low-token alternative using direct bindTools loop.
  */
+import type { AgentContext } from '@edgeone/types';
 import { initChatModel, tool } from 'langchain';
 import { HumanMessage, AIMessage, ToolMessage as LCToolMessage } from '@langchain/core/messages';
 import { getAgentEnv, createModel, createLogger, sseEvent, createSSEResponse } from './_shared';
@@ -200,9 +201,9 @@ async function* eventStream(modelInstance: Model, userMessage: string, contextTo
     yield "data: [DONE]\n\n";
 }
 
-export async function onRequest(context: any) {
+export async function onRequest(context: AgentContext) {
     const { request, env, tools: contextTools } = context;
-    const { message, topic, keywords, style, length, outline } = request?.body ?? {};
+    const { message, topic, keywords, style, length, outline } = (request?.body ?? {}) as Record<string, any>;
 
     let userMessage = message || '';
     if (topic) {

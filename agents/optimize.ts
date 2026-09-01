@@ -1,3 +1,4 @@
+import type { AgentContext } from '@edgeone/types';
 import { initChatModel } from 'langchain';
 import { getAgentEnv, createModel, createLogger } from './_shared';
 
@@ -5,11 +6,11 @@ type Model = Awaited<ReturnType<typeof initChatModel>>;
 
 const logger = createLogger('optimize');
 
-export async function onRequest(context: any) {
+export async function onRequest(context: AgentContext) {
     const { request, env, conversation_id: conversationId, run_id: runId } = context;
     logger.log('conversationId:', conversationId, 'runId:', runId);
 
-    const { content, keywords } = request?.body ?? {};
+    const { content, keywords } = (request?.body ?? {}) as Record<string, any>;
     if (!content) {
         return new Response(JSON.stringify({ error: 'Missing content' }), {
             status: 400, headers: { 'Content-Type': 'application/json; charset=UTF-8' },
